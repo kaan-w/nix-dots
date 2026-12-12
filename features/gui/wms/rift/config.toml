@@ -51,6 +51,7 @@ preview = true
 
 [virtual_workspaces]
 enabled = true
+mode = "per_display"
 default_workspace_count = 10
 workspace_names = []
 default_workspace = 0
