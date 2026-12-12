@@ -8,5 +8,10 @@
         style = "grid,numbers";
       };
     };
+
+    home.shellAliases = {
+      cat = "bat";
+      man = "batman";
+    };
   };
 }
