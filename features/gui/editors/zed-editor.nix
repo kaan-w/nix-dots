@@ -76,8 +76,9 @@
                 "--clang-tidy"
                 "--background-index"
                 "--completion-style=detailed"
-                "--query-driver=/nix/store/*/bin/g++"
-                "--query-driver=/nix/store/*/bin/gcc"
+                "--header-insertion=never"
+                "--query-driver=/nix/store/*/bin/g++,/nix/store/*/bin/gcc"
+                "--query-driver=/nix/store/*/bin/clang,/nix/store/*/bin/clang++"
               ];
             };
           };
