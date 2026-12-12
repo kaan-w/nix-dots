@@ -2,7 +2,7 @@
   name = "ddnet";
 
   home = { pkgs, lib, ... }: let
-    ddnet_dir = if pkgs.stdenv.isLinux then
+    ddnet_dir = if pkgs.stdenv.hostPlatform.isLinux then
       ".local/share/ddnet"
     else
       "Library/Application Support/DDNet";
@@ -26,17 +26,30 @@
 
         cmakeFlags = old.cmakeFlags ++ [
           (lib.cmakeBool "SERVER" true)
-        ] ++ lib.optionals pkgs.stdenv.isLinux [
+        ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
           (lib.cmakeBool "DISCORD" true)
           "-DDISCORDSDK_LIBRARY=${pkgs.discord-gamesdk}/lib/discord_game_sdk.so"
           "-DDISCORDSDK_INCLUDEDIR=${pkgs.discord-gamesdk.dev}/lib/include"
         ];
 
-        # https://ddnet.org/settingscommands/#server-settings
-        # https://github.com/ddnet/ddnet/blob/master/data/autoexec_server.cfg
-        postInstall = old.postInstall + ''
-          cp ${./cfg/autoexec_client.cfg} "$out/share/ddnet/data/autoexec_client.cfg"
-          cp ${./cfg/myServerconfig.cfg} "$out/share/ddnet/data/myServerconfig.cfg"
+        postInstall = old.postInstall + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+          contents="$out/Applications/TClient.app/Contents"
+          mkdir -p "$contents/MacOS" "$contents/Resources"
+
+          sed \
+            -e "s/\''${CLIENT_EXECUTABLE}/TaterClient-DDNet/" \
+            -e "s/\''${PROJECT_VERSION}/${new.version}/" \
+            -e "s/org\.DDNetClient\.app/org.TClient.app/" \
+            "$src/other/bundle/client/Info.plist.in" > "$contents/Info.plist"
+
+          cp "$src/other/bundle/client/PkgInfo" "$contents/PkgInfo"
+          cp "$src/other/icons/DDNet.icns" "$contents/Resources/TaterClient-DDNet.icns"
+
+          mv "$out/bin/TaterClient-DDNet" "$contents/MacOS/TaterClient-DDNet"
+          ln -s "$contents/MacOS/TaterClient-DDNet" "$out/bin/TaterClient-DDNet"
+
+          mv "$out/bin/DDNet-Server" "$contents/MacOS/DDNet-Server"
+          ln -s "$contents/MacOS/DDNet-Server" "$out/bin/DDNet-Server"
         '';
       }))
     ];
@@ -62,6 +75,11 @@
         hash = "sha256-wVaUnEn43+Dm0HfoXrSb+dD8m8csCt/HRqHHKpFfkA4=";
       };
     in {
+      # https://ddnet.org/settingscommands/#server-settings
+      # https://github.com/ddnet/ddnet/blob/master/data/autoexec_server.cfg
+      "${ddnet_dir}/autoexec_client.cfg".source = ./cfg/autoexec_client.cfg;
+      "${ddnet_dir}/myServerconfig.cfg".source = ./cfg/myServerconfig.cfg;
+
       "${ddnet_dir}/assets/entities/akka2.png".source = akka2;
       "${ddnet_dir}/assets/game/kiri.png".source = kiri;
       "${ddnet_dir}/assets/emoticons/schichimiya.png".source = schichimiya;
