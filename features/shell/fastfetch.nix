@@ -94,5 +94,9 @@
         ];
       };
     };
+
+    home.shellAliases = {
+      ff = "fastfetch";
+    };
   };
 }

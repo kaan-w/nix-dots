@@ -11,10 +11,6 @@
         ignoreAllDups = true;
         path = "${config.xdg.dataHome}/zsh/zsh_history";
       };
-
-      shellAliases = {
-        ff = "fastfetch";
-      };
     };
   };
 
